@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Soleil — Pointes de Pizza en el Metro McGill, Montréal</title>
+<meta name="description" content="Pizza Soleil: pointes de pizza fresh, pollo, croquetas y poutine dentro de la estación de metro McGill, Montréal. Para llevar, delivery y dine-in.">
+
+<!-- ============ FUENTES ============ -->
+<!-- Fraunces: display con carácter editorial/italica cálida. Space Grotesk: cuerpo geométrico y limpio. JetBrains Mono: precios estilo tablero LED (igual a los tableros digitales reales del local). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ TAILWIND CDN ============ -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'sun':        '#FF6B35', // naranja del logo real
+          'tomato':     '#C1272D', // rojo del logo real
+          'gold':       '#FFC93C', // amarillo del logo real
+          'night':      '#15121D', // "noche de metro" — fondo profundo
+          'night-2':    '#1E1830',
+          'cream':      '#FDF6EC',
+        },
+        fontFamily: {
+          'display': ['"Fraunces"', 'serif'],
+          'body':    ['"Space Grotesk"', 'sans-serif'],
+          'mono':    ['"JetBrains Mono"', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  /* ===================================================================
+     TOKENS Y BASE
+  =================================================================== */
+  :root{
+    --sun: #FF6B35;
+    --tomato: #C1272D;
+    --gold: #FFC93C;
+    --night: #15121D;
+    --night-2: #1E1830;
+    --cream: #FDF6EC;
+    --glass-border: rgba(255,255,255,0.10);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--night);
+    color: var(--cream);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .font-display { font-family: 'Fraunces', serif; }
+  .font-mono-led { font-family: 'JetBrains Mono', monospace; }
+
+  /* Foco de teclado visible en toda la página (accesibilidad) */
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* ===================================================================
+     SIGNATURE: EL "SOLEIL" — malla de degradado radiante inspirada
+     directamente en el logo real (rayos de sol naranja/rojo/dorado).
+     Rota lentísimo para dar sensación de calidez viva sin distraer.
+  =================================================================== */
+  .soleil-mesh{
+    position: absolute;
+    inset: -20%;
+    background:
+      conic-gradient(from 0deg at 50% 50%,
+        var(--tomato) 0deg, var(--sun) 45deg, var(--gold) 90deg,
+        transparent 140deg, transparent 220deg,
+        var(--sun) 270deg, var(--tomato) 320deg, var(--tomato) 360deg);
+    filter: blur(60px);
+    opacity: 0.55;
+    animation: spin-slow 90s linear infinite;
+    z-index: 0;
+  }
+  .soleil-mesh-soft{
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 60% 50% at 50% 20%, rgba(255,201,60,0.25), transparent 60%),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(193,39,45,0.35), transparent 60%);
+    z-index: 1;
+  }
+  @keyframes spin-slow{
+    from{ transform: rotate(0deg); }
+    to{ transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .soleil-mesh{ animation: none; }
+    *{ scroll-behavior: auto !important; }
+  }
+
+  /* Fondo textura de grano sutil (grainient-style) sobre secciones oscuras */
+  .grain::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index: 2;
+  }
+
+  /* ===================================================================
+     GLASSMORPHISM / TARJETAS 3D (inspiración supahero.io)
+  =================================================================== */
+  .glass{
+    background: rgba(255,255,255,0.045);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .glass-card{
+    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 25px 50px -25px rgba(0,0,0,0.7);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
+  }
+  .glass-card:hover{
+    transform: translateY(-8px);
+    border-color: rgba(255,201,60,0.35);
+    box-shadow: 0 35px 60px -20px rgba(255,107,53,0.25);
+  }
+
+  /* Tarjetas de menú: emulan los tableros LED reales del mostrador */
+  .menu-tile{
+    position: relative;
+    background: linear-gradient(165deg, rgba(30,24,48,0.9), rgba(21,18,29,0.95));
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+  .menu-tile:hover{
+    transform: translateY(-6px) scale(1.015);
+    border-color: rgba(255,107,53,0.5);
+    box-shadow: 0 20px 45px -18px rgba(255,107,53,0.35);
+  }
+  .led-price{
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    color: var(--gold);
+    text-shadow: 0 0 12px rgba(255,201,60,0.55), 0 0 2px rgba(255,201,60,0.8);
+    letter-spacing: 0.02em;
+  }
+
+  /* Botón principal con glow */
+  .btn-sun{
+    background: linear-gradient(135deg, var(--sun), var(--tomato));
+    box-shadow: 0 10px 30px -8px rgba(255,107,53,0.55);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .btn-sun:hover{ transform: translateY(-3px); box-shadow: 0 16px 36px -8px rgba(255,107,53,0.7); }
+
+  /* Botón flotante fijo */
+  .fab{
+    box-shadow: 0 12px 34px -6px rgba(255,107,53,0.65);
+    animation: pulse-fab 3s ease-in-out infinite;
+  }
+  @keyframes pulse-fab{
+    0%,100%{ box-shadow: 0 12px 34px -6px rgba(255,107,53,0.65); }
+    50%{ box-shadow: 0 12px 44px -4px rgba(255,201,60,0.75); }
+  }
+  @media (prefers-reduced-motion: reduce){ .fab{ animation: none; } }
+
+  /* Scrollbar sutil */
+  ::-webkit-scrollbar{ width: 10px; }
+  ::-webkit-scrollbar-track{ background: var(--night); }
+  ::-webkit-scrollbar-thumb{ background: linear-gradient(var(--sun), var(--tomato)); border-radius: 10px; }
+
+  /* Chips (platos sin precio confirmado) */
+  .chip{
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+  }
+
+  /* Tabs de menú */
+  .tab-btn.active{
+    background: linear-gradient(135deg, var(--sun), var(--tomato));
+    color: white;
+    border-color: transparent;
+  }
+
+  /* Estrellas */
+  .stars{ color: var(--gold); letter-spacing: 2px; }
+
+  /* Reveal on scroll */
+  .reveal{ opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity: 1; transform: translateY(0); }
+
+  /* Imagen con marco tipo polaroid/vidrio */
+  .photo-frame{
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(6px);
+  }
+</style>
+</head>
+
+<body class="antialiased">
+
+<!-- =====================================================================
+     HEADER / NAV
+===================================================================== -->
+<header id="site-header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+  <nav class="glass mx-3 mt-3 md:mx-6 md:mt-4 rounded-2xl px-4 md:px-6 py-3 flex items-center justify-between">
+    <a href="#inicio" class="flex items-center gap-3 group">
+      <img src="images/logo.jpeg" alt="Logo de Pizza Soleil" class="w-11 h-11 rounded-full object-cover border-2 border-gold/70 group-hover:border-gold transition">
+      <div class="leading-tight">
+        <span class="block font-display italic text-lg md:text-xl text-cream">Pizza Soleil</span>
+        <span class="block text-[10px] md:text-xs uppercase tracking-[0.2em] text-gold/80">Toujours Fraîche</span>
+      </div>
+    </a>
+
+    <!-- Links desktop -->
+    <ul class="hidden md:flex items-center gap-7 text-sm font-medium text-cream/85">
+      <li><a href="#inicio" class="hover:text-gold transition">Inicio</a></li>
+      <li><a href="#menu" class="hover:text-gold transition">Menú</a></li>
+      <li><a href="#nosotros" class="hover:text-gold transition">Nosotros</a></li>
+      <li><a href="#galeria" class="hover:text-gold transition">Galería</a></li>
+      <li><a href="#resenas" class="hover:text-gold transition">Reseñas</a></li>
+      <li><a href="#contacto" class="hover:text-gold transition">Ubicación</a></li>
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <a href="tel:+15148450492" class="hidden md:inline-flex btn-sun text-white text-sm font-semibold px-5 py-2.5 rounded-full">
+        Llamar Ahora
+      </a>
+      <!-- Botón hamburguesa (mobile) -->
+      <button id="menu-toggle" aria-label="Abrir menú de navegación" aria-expanded="false" class="md:hidden text-cream p-2">
+        <svg id="icon-burger" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menú mobile desplegable -->
+  <div id="mobile-menu" class="hidden md:hidden mx-3 mt-2 glass rounded-2xl px-6 py-5">
+    <ul class="flex flex-col gap-4 text-cream/90 font-medium">
+      <li><a href="#inicio" class="mobile-link block">Inicio</a></li>
+      <li><a href="#menu" class="mobile-link block">Menú</a></li>
+      <li><a href="#nosotros" class="mobile-link block">Nosotros</a></li>
+      <li><a href="#galeria" class="mobile-link block">Galería</a></li>
+      <li><a href="#resenas" class="mobile-link block">Reseñas</a></li>
+      <li><a href="#contacto" class="mobile-link block">Ubicación</a></li>
+      <li><a href="tel:+15148450492" class="btn-sun block text-center text-white font-semibold px-5 py-3 rounded-full mt-2">Llamar Ahora — (514) 845-0492</a></li>
+    </ul>
+  </div>
+</header>
+
+<!-- =====================================================================
+     HERO
+===================================================================== -->
+<section id="inicio" class="relative min-h-[100svh] flex items-center overflow-hidden pt-32 pb-16 grain">
+  <div class="soleil-mesh"></div>
+  <div class="soleil-mesh-soft"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10 grid md:grid-cols-2 gap-12 items-center w-full">
+    <!-- Texto -->
+    <div class="reveal">
+      <span class="inline-flex items-center gap-2 chip rounded-full px-4 py-1.5 text-xs md:text-sm text-cream/85 mb-6">
+        <span class="stars">★★★★★</span> 4.5 · 327 reseñas en Google
+      </span>
+
+      <h1 class="font-display italic font-semibold text-5xl sm:text-6xl md:text-7xl leading-[0.95] text-cream">
+        Pizza <span class="text-transparent bg-clip-text bg-gradient-to-r from-sun via-gold to-tomato not-italic">Soleil</span>
+      </h1>
+
+      <p class="mt-5 text-lg md:text-xl text-cream/80 max-w-xl">
+        Pointes de pizza recién horneadas, pollo, croquetas y poutine —
+        un rincón sin pretensiones escondido dentro de la
+        <span class="text-gold font-medium">estación de metro McGill</span>, Montréal.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href="#menu" class="btn-sun text-white font-semibold px-7 py-3.5 rounded-full inline-flex items-center gap-2">
+          Ver el Menú
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+        </a>
+        <a href="#contacto" class="glass text-cream font-semibold px-7 py-3.5 rounded-full hover:border-gold/50 transition">
+          Cómo Llegar
+        </a>
+      </div>
+
+      <!-- Badges de servicio (dato real: Dine-in · Takeout · Delivery) -->
+      <div class="mt-9 flex flex-wrap gap-3 text-sm text-cream/75">
+        <span class="chip rounded-full px-4 py-2 flex items-center gap-2">🍽️ Para comer aquí</span>
+        <span class="chip rounded-full px-4 py-2 flex items-center gap-2">🥡 Para llevar</span>
+        <span class="chip rounded-full px-4 py-2 flex items-center gap-2">🛵 Delivery</span>
+      </div>
+    </div>
+
+    <!-- Imagen real flotante -->
+    <div class="reveal relative flex justify-center md:justify-end">
+      <div class="photo-frame rounded-[2rem] p-3 rotate-[-3deg] hover:rotate-0 transition-transform duration-500 shadow-2xl max-w-sm">
+        <img src="images/pizza-slice.jpeg" alt="Pointe de pizza fresca de Pizza Soleil" class="rounded-[1.5rem] w-full h-[420px] object-cover">
+        <div class="absolute -bottom-6 -left-6 glass-card rounded-2xl px-5 py-4 hidden sm:block">
+          <p class="text-xs uppercase tracking-widest text-gold/90">Desde</p>
+          <p class="led-price text-3xl">$4.30</p>
+          <p class="text-xs text-cream/60">pointe de pizza</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     MENÚ
+===================================================================== -->
+<section id="menu" class="relative py-24 md:py-32 grain">
+  <div class="soleil-mesh-soft" style="opacity:.4"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <span class="text-gold uppercase tracking-[0.25em] text-xs font-semibold">Nuestro Menú</span>
+      <h2 class="font-display italic text-4xl md:text-5xl mt-3 text-cream">Pointes de Pizza</h2>
+      <p class="text-cream/70 mt-4">
+        16 sabores horneados durante el día. Precio por pointe (rebanada individual) — ideal para comer rápido entre trenes.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex justify-center gap-3 mb-10 reveal">
+      <button data-tab="pizzas" class="tab-btn active border border-white/15 text-sm font-semibold px-5 py-2.5 rounded-full transition">Pointes de Pizza</button>
+      <button data-tab="otros" class="tab-btn border border-white/15 text-sm font-semibold px-5 py-2.5 rounded-full transition text-cream/80">También en el Local</button>
+    </div>
+
+    <!-- Panel: Pointes de Pizza (datos reales, 16 sabores) -->
+    <div id="panel-pizzas" class="tab-panel grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Se generan por JS a partir de MENU_DATA para mantener el código limpio y modular -->
+    </div>
+
+    <!-- Panel: Otros platos (mencionados en la reseña de Google, sin precio confirmado -> honestidad de datos) -->
+    <div id="panel-otros" class="tab-panel hidden">
+      <div class="glass-card rounded-3xl p-8 md:p-10">
+        <h3 class="font-display italic text-2xl text-cream mb-2">Más que pizza</h3>
+        <p class="text-cream/70 mb-6 max-w-2xl">
+          Pizza Soleil también prepara pollo, croquetas y poutine. Los precios de estos platos no están
+          confirmados en nuestra fuente de datos — pregunta directamente en el mostrador o por teléfono.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <span class="chip rounded-full px-5 py-2.5 text-cream/85">🍗 Pollo</span>
+          <span class="chip rounded-full px-5 py-2.5 text-cream/85">🧆 Croquetas</span>
+          <span class="chip rounded-full px-5 py-2.5 text-cream/85">🍟 Poutine</span>
+          <span class="chip rounded-full px-5 py-2.5 text-cream/85">🥤 Bebidas frías</span>
+        </div>
+        <a href="tel:+15148450492" class="btn-sun inline-flex text-white font-semibold px-6 py-3 rounded-full mt-7">
+          Preguntar por Teléfono
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     NOSOTROS
+===================================================================== -->
+<section id="nosotros" class="relative py-24 md:py-32 bg-night-2 grain">
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10 grid md:grid-cols-2 gap-14 items-center">
+    <div class="reveal order-2 md:order-1">
+      <div class="photo-frame rounded-[2rem] p-3 shadow-2xl">
+        <img src="images/mostrador.jpeg" alt="Mostrador de Pizza Soleil con pizzas recién horneadas" class="rounded-[1.5rem] w-full h-[380px] object-cover">
+      </div>
+    </div>
+    <div class="reveal order-1 md:order-2">
+      <span class="text-gold uppercase tracking-[0.25em] text-xs font-semibold">Quiénes Somos</span>
+      <h2 class="font-display italic text-4xl md:text-5xl mt-3 mb-6 text-cream">Rápido, honesto y bien fresco</h2>
+      <p class="text-cream/75 text-lg leading-relaxed mb-4">
+        Pizza Soleil es un local para llevar, sin pretensiones, escondido dentro de la
+        estación de metro McGill. Servimos pointes de pizza, pollo, croquetas y poutine
+        para quienes van de paso y buscan algo rico, rápido y a buen precio.
+      </p>
+      <p class="text-cream/75 text-lg leading-relaxed mb-8">
+        Nuestro lema lo dice todo: <span class="text-gold italic font-display">"Toujours Fraîche"</span> —
+        siempre fresco. Cada pointe se hornea durante el día para servirse caliente al momento.
+      </p>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 text-center">
+          <p class="led-price text-3xl">4.5</p>
+          <p class="text-cream/60 text-xs mt-1">★ Calificación</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 text-center">
+          <p class="led-price text-3xl">327</p>
+          <p class="text-cream/60 text-xs mt-1">Reseñas</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 text-center">
+          <p class="led-price text-3xl">16</p>
+          <p class="text-cream/60 text-xs mt-1">Sabores</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     GALERÍA
+===================================================================== -->
+<section id="galeria" class="relative py-24 md:py-32 grain">
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <span class="text-gold uppercase tracking-[0.25em] text-xs font-semibold">Ambiente</span>
+      <h2 class="font-display italic text-4xl md:text-5xl mt-3 text-cream">Así se ve Pizza Soleil</h2>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+      <div class="reveal col-span-2 row-span-2 rounded-3xl overflow-hidden photo-frame p-2">
+        <img src="images/vitrina-pizzas.jpeg" alt="Vitrina con pizzas enteras recién horneadas" class="w-full h-full min-h-[280px] object-cover rounded-2xl hover:scale-105 transition duration-700">
+      </div>
+      <div class="reveal rounded-3xl overflow-hidden photo-frame p-2">
+        <img src="images/pizza-slice.jpeg" alt="Pointe de pizza de queso" class="w-full h-full min-h-[130px] object-cover rounded-2xl hover:scale-105 transition duration-700">
+      </div>
+      <div class="reveal rounded-3xl overflow-hidden photo-frame p-2">
+        <img src="images/interior.jpeg" alt="Interior del local y área de mesas" class="w-full h-full min-h-[130px] object-cover rounded-2xl hover:scale-105 transition duration-700">
+      </div>
+      <div class="reveal rounded-3xl overflow-hidden photo-frame p-2">
+        <img src="images/fachada.jpeg" alt="Entrada de la estación de metro McGill" class="w-full h-full min-h-[130px] object-cover rounded-2xl hover:scale-105 transition duration-700">
+      </div>
+      <div class="reveal rounded-3xl overflow-hidden photo-frame p-2">
+        <img src="images/mostrador.jpeg" alt="Mostrador y área de despacho" class="w-full h-full min-h-[130px] object-cover rounded-2xl hover:scale-105 transition duration-700">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     RESEÑAS
+===================================================================== -->
+<section id="resenas" class="relative py-24 md:py-32 bg-night-2 grain overflow-hidden">
+  <div class="soleil-mesh" style="opacity:.25"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <span class="text-gold uppercase tracking-[0.25em] text-xs font-semibold">Reseñas de Google</span>
+      <h2 class="font-display italic text-4xl md:text-5xl mt-3 text-cream">Lo que dicen nuestros clientes</h2>
+      <div class="flex items-center justify-center gap-2 mt-4">
+        <span class="stars text-xl">★★★★★</span>
+        <span class="text-cream/80">4.5 de 5 · 327 reseñas</span>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="reveal glass-card rounded-3xl p-8">
+        <p class="stars mb-4">★★★★★</p>
+        <p class="text-cream/85 text-lg font-display italic leading-relaxed">
+          "Pizzas sabrosas y a muy buen precio, con un personal muy amable."
+        </p>
+        <p class="text-cream/50 text-sm mt-6">— Cliente de Google</p>
+      </div>
+      <div class="reveal glass-card rounded-3xl p-8">
+        <p class="stars mb-4">★★★★★</p>
+        <p class="text-cream/85 text-lg font-display italic leading-relaxed">
+          "Buena comida junto con un gran servicio: una combinación deliciosa."
+        </p>
+        <p class="text-cream/50 text-sm mt-6">— Cliente de Google</p>
+      </div>
+      <div class="reveal glass-card rounded-3xl p-8">
+        <p class="stars mb-4">★★★★★</p>
+        <p class="text-cream/85 text-lg font-display italic leading-relaxed">
+          "Las pointes de queso y las tortas de carne estaban buenísimas."
+        </p>
+        <p class="text-cream/50 text-sm mt-6">— Cliente de Google</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     HORARIOS + UBICACIÓN + CONTACTO
+===================================================================== -->
+<section id="contacto" class="relative py-24 md:py-32 grain">
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <span class="text-gold uppercase tracking-[0.25em] text-xs font-semibold">Visítanos</span>
+      <h2 class="font-display italic text-4xl md:text-5xl mt-3 text-cream">Horarios y Ubicación</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8">
+
+      <!-- Horarios -->
+      <div class="reveal glass-card rounded-3xl p-8 md:p-10">
+        <h3 class="font-display italic text-2xl text-cream mb-6 flex items-center gap-3">
+          <span>🕒</span> Horario de Atención
+        </h3>
+        <ul class="divide-y divide-white/10 text-cream/80" id="hours-list">
+          <li class="flex justify-between py-3"><span>Domingo</span><span class="font-mono-led text-gold">10:00 a.m. – 6:00 p.m.</span></li>
+          <li class="flex justify-between py-3"><span>Lunes</span><span class="font-mono-led text-gold">10:00 a.m. – 7:00 p.m.</span></li>
+          <li class="flex justify-between py-3"><span>Martes</span><span class="font-mono-led text-gold">10:00 a.m. – 7:00 p.m.</span></li>
+          <li class="flex justify-between py-3"><span>Miércoles</span><span class="font-mono-led text-gold">10:00 a.m. – 7:00 p.m.</span></li>
+          <li class="flex justify-between py-3"><span>Jueves</span><span class="font-mono-led text-gold">10:00 a.m. – 7:00 p.m.</span></li>
+          <li class="flex justify-between py-3"><span>Viernes</span><span class="font-mono-led text-gold">10:00 a.m. – 7:00 p.m.</span></li>
+          <li class="flex justify-between py-3"><span>Sábado</span><span class="font-mono-led text-gold">10:00 a.m. – 6:30 p.m.</span></li>
+        </ul>
+        <p id="open-now-badge" class="mt-6 inline-flex items-center gap-2 chip rounded-full px-4 py-2 text-sm"></p>
+      </div>
+
+      <!-- Ubicación / contacto -->
+      <div class="reveal flex flex-col gap-6">
+        <div class="glass-card rounded-3xl p-8 md:p-10">
+          <h3 class="font-display italic text-2xl text-cream mb-6 flex items-center gap-3">
+            <span>📍</span> Dirección y Contacto
+          </h3>
+          <p class="text-cream/80 mb-1">Dentro de la estación de metro McGill</p>
+          <p class="text-cream/80 mb-5">2021 Av. Union, Montréal, QC H3A 2C1</p>
+
+          <a href="tel:+15148450492" class="flex items-center gap-3 text-cream/85 hover:text-gold transition mb-3">
+            <span>📞</span> (514) 845-0492
+          </a>
+
+          <div class="flex flex-wrap gap-3 mt-6">
+            <a href="https://www.google.com/maps/search/?api=1&query=Pizza+Soleil+2021+Av.+Union+Montreal+QC+H3A+2C1"
+               target="_blank" rel="noopener"
+               class="btn-sun text-white font-semibold px-6 py-3 rounded-full inline-flex items-center gap-2">
+              Cómo Llegar
+            </a>
+            <a href="tel:+15148450492" class="glass text-cream font-semibold px-6 py-3 rounded-full hover:border-gold/50 transition">
+              Llamar Ahora
+            </a>
+          </div>
+        </div>
+
+        <!-- Mapa embebido (Google Maps, enlace directo con la dirección real) -->
+        <div class="glass-card rounded-3xl overflow-hidden h-64 md:h-full min-h-[220px]">
+          <iframe
+            title="Mapa de ubicación de Pizza Soleil"
+            src="https://www.google.com/maps?q=Pizza+Soleil+2021+Av.+Union+Montreal+QC+H3A+2C1&output=embed"
+            class="w-full h-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FOOTER
+===================================================================== -->
+<footer class="relative bg-night-2 pt-16 pb-8 grain border-t border-white/5">
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+    <div class="grid md:grid-cols-3 gap-10 mb-12">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <img src="images/logo.jpeg" alt="Logo de Pizza Soleil" class="w-12 h-12 rounded-full object-cover border-2 border-gold/70">
+          <span class="font-display italic text-xl text-cream">Pizza Soleil</span>
+        </div>
+        <p class="text-cream/60 text-sm max-w-xs">
+          Pointes de pizza, pollo, croquetas y poutine, dentro de la estación de metro McGill, Montréal.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-cream font-semibold mb-4">Navegación</h4>
+        <ul class="space-y-2 text-cream/60 text-sm">
+          <li><a href="#menu" class="hover:text-gold transition">Menú</a></li>
+          <li><a href="#nosotros" class="hover:text-gold transition">Nosotros</a></li>
+          <li><a href="#galeria" class="hover:text-gold transition">Galería</a></li>
+          <li><a href="#resenas" class="hover:text-gold transition">Reseñas</a></li>
+          <li><a href="#contacto" class="hover:text-gold transition">Ubicación</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-cream font-semibold mb-4">Contacto</h4>
+        <ul class="space-y-2 text-cream/60 text-sm">
+          <li>2021 Av. Union, Montréal, QC H3A 2C1</li>
+          <li>(514) 845-0492</li>
+          <li>Dine-in · Takeout · Delivery</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-6 text-center text-cream/40 text-xs">
+      © <span id="year"></span> Pizza Soleil — Toujours Fraîche. Sitio no oficial creado a partir de datos públicos del local.
+    </div>
+  </div>
+</footer>
+
+<!-- =====================================================================
+     BOTÓN FLOTANTE FIJO — "Pedir Ahora"
+===================================================================== -->
+<button id="fab-order" class="fab fixed bottom-6 right-6 z-[60] btn-sun text-white font-semibold px-6 py-4 rounded-full flex items-center gap-2 shadow-2xl">
+  <span class="text-lg">🍕</span> Pedir Ahora
+</button>
+
+<!-- Modal del botón flotante: honesto — ofrece llamar o ver dirección, ya que el local no tiene checkout propio -->
+<div id="order-modal" class="fixed inset-0 z-[70] hidden items-center justify-center px-5">
+  <div id="order-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+  <div class="relative glass-card rounded-3xl p-8 max-w-sm w-full text-center">
+    <button id="order-close" aria-label="Cerrar" class="absolute top-4 right-4 text-cream/60 hover:text-cream">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+    </button>
+    <span class="text-4xl">🍕</span>
+    <h3 class="font-display italic text-2xl text-cream mt-3 mb-2">¿Cómo quieres pedir?</h3>
+    <p class="text-cream/65 text-sm mb-6">Pizza Soleil despacha por teléfono o directo en el mostrador dentro del metro McGill.</p>
+    <div class="flex flex-col gap-3">
+      <a href="tel:+15148450492" class="btn-sun text-white font-semibold px-6 py-3.5 rounded-full">📞 Llamar al (514) 845-0492</a>
+      <a href="https://www.google.com/maps/search/?api=1&query=Pizza+Soleil+2021+Av.+Union+Montreal+QC+H3A+2C1" target="_blank" rel="noopener" class="glass text-cream font-semibold px-6 py-3.5 rounded-full hover:border-gold/50 transition">📍 Ir en Persona</a>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT
+===================================================================== -->
+<script>
+  /* ---------- Datos reales del menú (extraídos del documento fuente) ---------- */
+  const MENU_DATA = [
+    { name: "Fromage",          es: "Clásica de queso",        price: "4.30" },
+    { name: "Tartinade à l'ail", es: "Untada de ajo",          price: "4.30" },
+    { name: "Toute garnie",     es: "Toda vestida",            price: "4.70" },
+    { name: "Mexicaine",        es: "Estilo mexicana",         price: "4.70" },
+    { name: "Pepperoni",        es: "Pepperoni clásica",       price: "4.70" },
+    { name: "Bacon",            es: "Con tocino",              price: "4.70" },
+    { name: "Végétarienne",     es: "Vegetariana",             price: "4.70" },
+    { name: "Poulet",           es: "De pollo",                price: "4.70" },
+    { name: "Végé. épicé",      es: "Vegetariana picante",     price: "4.70" },
+    { name: "Au thon",          es: "De atún",                 price: "4.70" },
+    { name: "Hawaïenne",        es: "Hawaiana",                price: "4.70" },
+    { name: "Fou de la viande", es: "Loca de carne",           price: "4.70" },
+    { name: "Épinards",         es: "De espinaca",             price: "4.70" },
+    { name: "Kurde",            es: "Estilo kurdo",            price: "4.70" },
+    { name: "Champignons",      es: "De champiñones",          price: "4.70" },
+    { name: "Merguez",          es: "Con merguez",             price: "4.70" },
+  ];
+
+  /* ---------- Render de tarjetas de menú (mantiene el HTML limpio) ---------- */
+  function renderMenu() {
+    const panel = document.getElementById('panel-pizzas');
+    panel.innerHTML = MENU_DATA.map((item, i) => `
+      <div class="menu-tile reveal rounded-2xl p-5 flex flex-col justify-between min-h-[150px]" style="transition-delay:${(i % 4) * 60}ms">
+        <div>
+          <p class="text-cream font-semibold text-lg leading-tight">${item.name}</p>
+          <p class="text-cream/50 text-sm mt-1">${item.es}</p>
+        </div>
+        <div class="flex items-end justify-between mt-4">
+          <span class="text-[10px] uppercase tracking-widest text-cream/40">pointe</span>
+          <span class="led-price text-2xl">$${item.price}</span>
+        </div>
+      </div>
+    `).join('');
+    observeReveals();
+  }
+  renderMenu();
+
+  /* ---------- Menú móvil (hamburguesa) ---------- */
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconBurger = document.getElementById('icon-burger');
+  const iconClose = document.getElementById('icon-close');
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = !mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden');
+    iconBurger.classList.toggle('hidden');
+    iconClose.classList.toggle('hidden');
+    menuToggle.setAttribute('aria-expanded', String(!isOpen));
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      iconBurger.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  /* ---------- Header: fondo más sólido al hacer scroll ---------- */
+  const header = document.getElementById('site-header');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 30) header.classList.add('shadow-lg');
+    else header.classList.remove('shadow-lg');
+  });
+
+  /* ---------- Tabs del menú (Pointes de Pizza / Otros platos) ---------- */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + target).classList.remove('hidden');
+    });
+  });
+
+  /* ---------- Modal "Pedir Ahora" (botón flotante fijo) ---------- */
+  const fab = document.getElementById('fab-order');
+  const modal = document.getElementById('order-modal');
+  const modalClose = document.getElementById('order-close');
+  const modalBackdrop = document.getElementById('order-backdrop');
+
+  function openModal() {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modalClose.focus();
+  }
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    fab.focus();
+  }
+  fab.addEventListener('click', openModal);
+  modalClose.addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  /* ---------- "Abierto ahora" dinámico según horario real ---------- */
+  function updateOpenBadge() {
+    const now = new Date();
+    const day = now.getDay(); // 0 = domingo
+    const hour = now.getHours() + now.getMinutes() / 60;
+    // Horarios reales: dom 10-18, lun-vie 10-19, sáb 10-18.5
+    const schedule = [
+      [10, 18],   // domingo
+      [10, 19],   // lunes
+      [10, 19],   // martes
+      [10, 19],   // miércoles
+      [10, 19],   // jueves
+      [10, 19],   // viernes
+      [10, 18.5], // sábado
+    ];
+    const [open, close] = schedule[day];
+    const isOpen = hour >= open && hour < close;
+    const badge = document.getElementById('open-now-badge');
+    badge.innerHTML = isOpen
+      ? '<span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span> Abierto ahora'
+      : '<span class="w-2 h-2 rounded-full bg-red-400 inline-block"></span> Cerrado ahora';
+  }
+  updateOpenBadge();
+
+  /* ---------- Año dinámico en el footer ---------- */
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- Reveal on scroll (IntersectionObserver) ---------- */
+  function observeReveals() {
+    const els = document.querySelectorAll('.reveal:not(.in)');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+  }
+  observeReveals();
+</script>
+</body>
+</html>
